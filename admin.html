@@ -1,0 +1,467 @@
+<!-- START OF FILE admin.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root { --primary: #000000; --bg: #f4f4f4; --white: #ffffff; --success: #2ecc71; --danger: #e74c3c; --text: #333333; }
+        body { margin: 0; padding: 0; font-family: 'Poppins', sans-serif; background: var(--bg); color: var(--text); max-width: 480px; margin: 0 auto; min-height: 100vh; position: relative; }
+        .app-header { background: var(--primary); color: var(--white); padding: 20px; text-align: center; border-radius: 0 0 20px 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 100; }
+        .app-header h2 { margin: 0; font-size: 20px; }
+        .app-header p { margin: 5px 0 0; font-size: 12px; opacity: 0.8; }
+        .nav-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 20px; }
+        .nav-card { background: var(--white); padding: 20px; border-radius: 15px; text-align: center; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.05); transition: transform 0.2s; }
+        .nav-card:active { transform: scale(0.95); }
+        .nav-card i { font-size: 24px; margin-bottom: 10px; color: var(--primary); }
+        .nav-card span { display: block; font-weight: 600; font-size: 14px; }
+        .badge { background: red; color: white; padding: 2px 6px; border-radius: 50%; font-size: 10px; position: absolute; top: 10px; right: 10px; }
+        .section-view { padding: 20px; display: none; animation: fadeIn 0.3s; }
+        .section-view.active { display: block; }
+        .back-btn { background: none; border: none; font-size: 16px; cursor: pointer; margin-bottom: 15px; color: #555; }
+        .tx-card { background: var(--white); padding: 15px; border-radius: 12px; margin-bottom: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border-left: 5px solid #ddd; }
+        .tx-dep { border-color: var(--success); }
+        .tx-wd { border-color: var(--danger); }
+        .tx-header { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 5px; }
+        .tx-details { font-size: 13px; color: #666; margin-bottom: 10px; line-height: 1.6; }
+        .tx-actions { display: flex; gap: 10px; }
+        .btn { flex: 1; padding: 10px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; color: white; }
+        .btn-accept { background: var(--success); }
+        .btn-reject { background: var(--danger); }
+        .user-item { background: var(--white); padding: 15px; border-radius: 10px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .user-avatar { width: 40px; height: 40px; background: #eee; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 15px; }
+        label { display: block; margin: 10px 0 5px; font-weight: 500; font-size: 13px; }
+        input, textarea, select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-family: inherit; }
+        .save-btn { background: var(--primary); width: 100%; margin-top: 20px; padding: 15px; color: white; border-radius: 10px; border: none; font-size: 16px; cursor: pointer;}
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 200; display: none; align-items: center; justify-content: center; }
+        .modal-content { background: white; width: 90%; max-height: 85vh; overflow-y: auto; padding: 20px; border-radius: 15px; position: relative; }
+        .close-modal { position: absolute; top: 15px; right: 20px; font-size: 20px; cursor: pointer; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .hidden { display: none; }
+        .btn-verify-action { margin-top: 10px; padding: 8px 15px; border: none; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.3s; display: inline-flex; align-items: center; gap: 5px; }
+        .btn-status-unverified { background: #e0e0e0; color: #555; }
+        .btn-status-verified { background: #2ecc71; color: white; }
+        .modal-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
+        .stat-box { background: #f8f9fa; padding: 10px; border-radius: 8px; text-align: center; border: 1px solid #eee; }
+        .stat-val { font-weight: bold; font-size: 14px; color: var(--primary); }
+        .stat-lbl { font-size: 10px; color: #777; text-transform: uppercase; }
+        .user-tx-list { margin-top: 15px; border-top: 1px solid #eee; padding-top: 10px; }
+        .user-tx-item { display: flex; justify-content: space-between; align-items: center; font-size: 12px; padding: 8px 0; border-bottom: 1px solid #f0f0f0; }
+        .del-tx-btn { color: red; cursor: pointer; padding: 5px; margin-left: 10px; }
+        .section-separator { border-top: 2px dashed #ddd; margin: 20px 0; }
+        .total-sys-card { background: #333; color: white; padding: 15px; border-radius: 10px; text-align: center; margin-bottom: 20px; box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+        .total-sys-card h3 { margin: 0; font-size: 24px; color: #2ecc71; }
+        .btn-delete-user { background: #ff4757; color: white; width: 100%; padding: 12px; border: none; border-radius: 8px; margin-top: 15px; font-weight: 600; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="app-header"><h2>Admin Control</h2><p>Manage everything from here</p></div>
+
+<!-- HOME MENU -->
+<div id="menu-view">
+    <div class="nav-grid">
+        <div class="nav-card" onclick="showSection('requests')">
+            <div style="position:relative; display:inline-block;">
+                <i class="fas fa-exchange-alt" style="color:#e67e22"></i>
+                <div class="badge hidden" id="pending-count">0</div>
+            </div>
+            <span>Requests</span>
+        </div>
+        <div class="nav-card" onclick="showSection('users')"><i class="fas fa-users" style="color:#3498db"></i><span>User List</span></div>
+        <div class="nav-card" onclick="showSection('settings')"><i class="fas fa-sliders-h" style="color:#9b59b6"></i><span>App Control</span></div>
+    </div>
+</div>
+
+<!-- SECTION: REQUESTS -->
+<div id="requests" class="section-view">
+    <button class="back-btn" onclick="showMenu()"><i class="fas fa-arrow-left"></i> Back</button>
+    <h3 style="margin-top:0;">Transaction Requests</h3>
+    <div id="request-list"><p style="text-align:center; color:#999;">Loading...</p></div>
+</div>
+
+<!-- SECTION: USERS -->
+<div id="users" class="section-view">
+    <button class="back-btn" onclick="showMenu()"><i class="fas fa-arrow-left"></i> Back</button>
+    <div class="total-sys-card"><span style="font-size:12px; opacity:0.8; text-transform:uppercase;">Total System Balance</span><h3>৳ <span id="total-system-balance">0.00</span></h3></div>
+    <h3 style="margin-top:0;">All Users</h3>
+    <input type="text" placeholder="Search user..." onkeyup="searchUser(this)" style="margin-bottom:15px;">
+    <div id="user-list-container"></div>
+</div>
+
+<!-- SECTION: SETTINGS -->
+<div id="settings" class="section-view">
+    <button class="back-btn" onclick="showMenu()"><i class="fas fa-arrow-left"></i> Back</button>
+    <h3 style="margin-top:0;">App Settings & Notices</h3>
+    
+    <label>Withdraw System Status</label>
+    <select id="wd-status"><option value="on">ON</option><option value="off">OFF</option></select>
+    
+    <label>Withdraw Notice (When OFF)</label><input type="text" id="wd-notice">
+    <label>Admin Deposit Numbers</label><input type="text" id="admin-phones">
+    
+    <div class="section-separator"></div>
+    <h4 style="margin:0; color:#555;">Bonus & Profit Percentages</h4>
+    <label>Daily Profit (%)</label><input type="number" id="daily-profit-percent" placeholder="e.g. 0.5">
+    <label>User First Deposit Bonus (%)</label><input type="number" id="first-dep-bonus" placeholder="e.g. 5">
+    <label>Referrer Bonus on 1st Dep (%)</label><input type="number" id="ref-bonus-percent" placeholder="e.g. 15">
+
+    <div class="section-separator"></div>
+    <h4 style="margin:0; color:#555;">All App Notices</h4>
+    <label>Home Page Welcome Notice</label><textarea id="home-notice" rows="2"></textarea>
+    <label>Tasks Page Notice</label><textarea id="task-notice" rows="2"></textarea>
+    <label>Referral Page Policy Text</label><textarea id="referral-notice" rows="3"></textarea>
+    <label>Wallet Page Notice (Top)</label><textarea id="wallet-notice" rows="2"></textarea>
+    <label>Deposit Page Notice</label><input type="text" id="dep-notice">
+
+    <button class="save-btn" onclick="saveSettings()">Save Changes</button>
+</div>
+
+<!-- USER DETAIL MODAL -->
+<div class="modal" id="user-modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeModal()">&times;</span>
+        <h3 style="text-align:center; margin-top:0;">User Details</h3>
+        <div style="text-align:center; margin-bottom:10px;">
+            <div style="width:60px; height:60px; background:#333; color:white; border-radius:50%; margin:0 auto; display:flex; align-items:center; justify-content:center; font-size:25px;"><i class="fas fa-user"></i></div>
+            <h4 id="m-name" style="margin:10px 0 5px;">Name</h4>
+            <button id="verify-toggle-btn" class="btn-verify-action btn-status-unverified" onclick="toggleVerifyStatus()"><i class="fas fa-check-circle"></i> <span>Verify User</span></button>
+        </div>
+        <div class="modal-stats">
+             <div class="stat-box"><div class="stat-val" id="m-total-ref">0</div><div class="stat-lbl">Total Ref</div></div>
+             <div class="stat-box"><div class="stat-val" id="m-verified-ref" style="color:green;">0</div><div class="stat-lbl">Verified Ref</div></div>
+             <div class="stat-box"><div class="stat-val" id="m-daily-rate">0</div><div class="stat-lbl">Daily Rate</div></div>
+             <div class="stat-box"><div class="stat-val" id="m-total-daily-earned">0</div><div class="stat-lbl">Total Profit</div></div>
+             <div class="stat-box"><div class="stat-val" id="m-first-dep">0</div><div class="stat-lbl">First Dep (Locked)</div></div>
+             <div class="stat-box"><div class="stat-val" id="m-ref-earn">0</div><div class="stat-lbl">Ref Earnings</div></div>
+        </div>
+        <div style="background:#f9f9f9; padding:15px; border-radius:8px; font-size:13px; margin-top:15px;">
+            <p><strong>Email:</strong> <span id="m-email">...</span></p>
+            <p><strong>Phone:</strong> <span id="m-phone">...</span></p>
+            <p><strong>Password:</strong> <span id="m-pass" style="color:red;">...</span></p>
+            <label style="font-size:11px; color:#888; margin-bottom:5px;">Update Balance ($)</label>
+            <div style="display:flex; justify-content:center; gap:8px;">
+                <input type="number" id="m-balance-input" style="width:100px; padding:8px; text-align:center; font-weight:bold;" placeholder="0">
+                <button onclick="updateUserBalance()" style="background:green; color:white; border:none; padding:8px 12px; border-radius:6px; cursor:pointer;">Update</button>
+            </div>
+        </div>
+        <h4 style="margin:15px 0 5px 0;">User Transactions</h4>
+        <div id="m-user-tx-list" class="user-tx-list">Loading...</div>
+        <button class="btn-delete-user" onclick="deleteUserPermanently()"><i class="fas fa-trash"></i> DELETE USER</button>
+    </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-auth-compat.js"></script>
+
+<script>
+    // ********** REPLACE WITH YOUR NEW FIREBASE CONFIG HERE **********
+    const firebaseConfig = {
+  apiKey: "AIzaSyD0ijpF65NmO0UFwCzc15nXCQvgTVZRnlY",
+  authDomain: "fexuspay-1ea55.firebaseapp.com",
+  databaseURL: "https://fexuspay-1ea55-default-rtdb.firebaseio.com",
+  projectId: "fexuspay-1ea55",
+  storageBucket: "fexuspay-1ea55.firebasestorage.app",
+  messagingSenderId: "264285540411",
+  appId: "1:264285540411:web:1b0616b6b6069ecb1d4c1e"
+};
+    // *************************************************************
+    
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // ============================================
+    // ADMIN AUTH SETUP (সিকিউরিটির জন্য এডমিন লগিন জরুরি)
+    // ১. ফায়ারবেস কনসোলে যান > Authentication > Users এ যান।
+    // ২. একটি ইমেইল এবং পাসওয়ার্ড দিয়ে ইউজার তৈরি করুন।
+    // ৩. সেই ইমেইল এবং পাসওয়ার্ড নিচে বসিয়ে দিন।
+    // ============================================
+    const ADMIN_EMAIL = "santoislam35789@gmail.com"; // এখানে আপনার এডমিন ইমেইল দিন
+    const ADMIN_PASS = "Santo25/10/2008";          // এখানে আপনার পাসওয়ার্ড দিন
+
+    // Auto Login for Admin to bypass Security Rules
+    firebase.auth().onAuthStateChanged(user => {
+        if (!user) {
+            firebase.auth().signInWithEmailAndPassword(ADMIN_EMAIL, ADMIN_PASS)
+            .then(() => console.log("Admin Authenticated for Full Control"))
+            .catch(e => alert("Admin Login Failed: " + e.message + "\nPlease create this user in Firebase Console first."));
+        }
+    });
+    // ============================================
+
+    let globalSettings = {}; 
+    let allUsers = []; 
+    let currentModalUserId = null; 
+    let currentUserData = null; 
+
+    function showSection(id) {
+        document.getElementById('menu-view').style.display = 'none';
+        document.querySelectorAll('.section-view').forEach(el => el.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+    function showMenu() {
+        document.querySelectorAll('.section-view').forEach(el => el.classList.remove('active'));
+        document.getElementById('menu-view').style.display = 'block';
+    }
+
+    function loadSettings() {
+        db.ref('settings').on('value', snap => {
+            const s = snap.val();
+            if(s) {
+                globalSettings = s; 
+                document.getElementById('wd-status').value = s.withdrawStatus || 'on';
+                document.getElementById('wd-notice').value = s.wdNotice || '';
+                document.getElementById('admin-phones').value = s.phones || '';
+                document.getElementById('daily-profit-percent').value = s.dailyProfit || 0.5;
+                document.getElementById('first-dep-bonus').value = s.firstDepBonus || 5;
+                document.getElementById('ref-bonus-percent').value = s.refBonus || 15;
+                document.getElementById('home-notice').value = s.homeNotice || '';
+                document.getElementById('task-notice').value = s.taskNotice || '';
+                document.getElementById('referral-notice').value = s.referralNotice || '';
+                document.getElementById('wallet-notice').value = s.walletNotice || '';
+                document.getElementById('dep-notice').value = s.depNotice || '';
+            }
+        });
+    }
+    loadSettings();
+
+    function saveSettings() {
+        const dProfit = parseFloat(document.getElementById('daily-profit-percent').value);
+        const fBonus = parseFloat(document.getElementById('first-dep-bonus').value);
+        const rBonus = parseFloat(document.getElementById('ref-bonus-percent').value);
+
+        if(isNaN(dProfit) || isNaN(fBonus) || isNaN(rBonus)) {
+            alert("Please enter valid numbers for percentages.");
+            return;
+        }
+
+        db.ref('settings').set({
+            withdrawStatus: document.getElementById('wd-status').value,
+            wdNotice: document.getElementById('wd-notice').value,
+            phones: document.getElementById('admin-phones').value,
+            dailyProfit: dProfit,
+            firstDepBonus: fBonus,
+            refBonus: rBonus,
+            homeNotice: document.getElementById('home-notice').value,
+            taskNotice: document.getElementById('task-notice').value,
+            referralNotice: document.getElementById('referral-notice').value,
+            walletNotice: document.getElementById('wallet-notice').value,
+            depNotice: document.getElementById('dep-notice').value
+        })
+        .then(() => alert("Settings Updated Successfully!"))
+        .catch(err => alert("Error saving settings: " + err.message));
+    }
+
+    db.ref('transactions').orderByChild('status').equalTo('pending').on('value', snap => {
+        const list = document.getElementById('request-list');
+        const badge = document.getElementById('pending-count');
+        list.innerHTML = '';
+        const count = snap.numChildren();
+        if(count > 0) { badge.innerText = count; badge.classList.remove('hidden'); } 
+        else { badge.classList.add('hidden'); list.innerHTML = '<p style="text-align:center; color:#777; margin-top:50px;">No pending requests found.</p>'; }
+
+        snap.forEach(child => {
+            const tx = child.val(); const key = child.key; const isDep = tx.type === 'deposit';
+            const borderClass = isDep ? 'tx-dep' : 'tx-wd';
+            list.innerHTML += `
+                <div class="tx-card ${borderClass}">
+                    <div class="tx-header"><span style="color:${isDep?'green':'red'}; text-transform:uppercase;">${tx.type}</span><span>${tx.amount} TK</span></div>
+                    <div class="tx-details"><b>User:</b> ${tx.userName}<br><b>Method:</b> ${tx.method}<br><b>Details:</b> <span style="background:#eee; padding:2px 5px; border-radius:4px;">${tx.details}</span></div>
+                    <div class="tx-actions">
+                        <button class="btn btn-accept" onclick="processTx('${key}', '${tx.userId}', ${tx.amount}, '${tx.type}', 'success')">Accept</button>
+                        <button class="btn btn-reject" onclick="processTx('${key}', '${tx.userId}', ${tx.amount}, '${tx.type}', 'fail')">Reject</button>
+                    </div>
+                </div>`;
+        });
+    });
+
+    // ROBUST TRANSACTION PROCESSING (Atomic)
+    function processTx(key, uid, amountInput, type, status) {
+        if(!confirm(`Are you sure you want to ${status} this request?`)) return;
+
+        const amount = parseFloat(amountInput);
+        
+        // 1. Transaction on the Request itself to prevent double processing
+        db.ref('transactions/' + key).transaction((currentTx) => {
+            if (currentTx && currentTx.status === 'pending') {
+                currentTx.status = status;
+                return currentTx;
+            }
+            return; // Abort if already processed
+        }, (error, committed, snapshot) => {
+            if (error) {
+                alert('Error processing request: ' + error);
+            } else if (!committed) {
+                alert('This request was already processed.');
+            } else {
+                // 2. If status is success, update User Balance Atomically
+                if (status === 'success') {
+                    db.ref('users/' + uid).transaction((user) => {
+                        if (user) {
+                            if (type === 'deposit') {
+                                const isFirstDeposit = !user.firstDepositAmount || user.firstDepositAmount == 0;
+                                let bonus = 0;
+                                
+                                user.balance = (parseFloat(user.balance) || 0) + amount;
+
+                                if (isFirstDeposit) {
+                                    user.firstDepositAmount = amount;
+                                    const userBonusPercent = parseFloat(globalSettings.firstDepBonus || 5);
+                                    bonus = Math.round(amount * (userBonusPercent / 100));
+                                    user.balance += bonus;
+                                    if (amount >= 1000) user.isVerified = true;
+                                }
+                                // Pass bonus info to outside via temporary variable is hard in transaction, 
+                                // so we push history after commit.
+                                return user;
+                            } else if (type === 'withdraw') {
+                                user.balance = (parseFloat(user.balance) || 0) - amount;
+                                return user;
+                            }
+                        }
+                        return user;
+                    }, (uError, uCommitted, uSnap) => {
+                        if(uCommitted) {
+                            // 3. Handle Referrer Logic (Separate Transaction to be safe)
+                            if(type === 'deposit') {
+                                // Log Bonus Transaction if First Dep
+                                const u = uSnap.val();
+                                if(u.firstDepositAmount === amount) { // Logic check if it was just set
+                                    const userBonusPercent = parseFloat(globalSettings.firstDepBonus || 5);
+                                    const bonus = Math.round(amount * (userBonusPercent / 100));
+                                    db.ref('transactions').push({userId: uid, type: 'bonus', amount: bonus, status: 'success', method: 'system', details: 'First Deposit Bonus', timestamp: Date.now()});
+                                    
+                                    // Referrer Bonus
+                                    if(u.referredBy) {
+                                        const refBonusPercent = parseFloat(globalSettings.refBonus || 15);
+                                        const refBonus = Math.round(amount * (refBonusPercent / 100));
+                                        
+                                        db.ref('users/' + u.referredBy).transaction(referrer => {
+                                            if(referrer) {
+                                                referrer.balance = (parseFloat(referrer.balance)||0) + refBonus;
+                                                referrer.refEarnings = (parseFloat(referrer.refEarnings)||0) + refBonus;
+                                            }
+                                            return referrer;
+                                        });
+                                        db.ref('transactions').push({userId: u.referredBy, type: 'refer_bonus', amount: refBonus, status: 'success', method: 'system', details: 'Referral Bonus', timestamp: Date.now()});
+                                    }
+                                }
+                            }
+                            alert("Transaction Processed & Balance Updated!");
+                        }
+                    });
+                } else {
+                    alert("Request Rejected.");
+                }
+            }
+        });
+    }
+
+    // Live User List & System Balance
+    db.ref('users').on('value', snap => {
+        allUsers = []; 
+        let totalSystemBalance = 0;
+        snap.forEach(child => { 
+            const u = child.val(); 
+            u.id = child.key; 
+            allUsers.push(u); 
+            totalSystemBalance += parseFloat(u.balance || 0);
+        });
+        document.getElementById('total-system-balance').innerText = totalSystemBalance.toFixed(2);
+        renderUsers(allUsers);
+        
+        // Refresh Modal if open
+        if(currentModalUserId) { 
+            const upUser = allUsers.find(u => u.id === currentModalUserId); 
+            if(upUser) { 
+                currentUserData = upUser; 
+                document.getElementById('m-balance-input').value = upUser.balance; 
+                renderVerifyButton(); 
+            } 
+        }
+    });
+
+    function renderUsers(users) {
+        const container = document.getElementById('user-list-container'); container.innerHTML = '';
+        users.forEach(u => {
+            const verifyBadge = u.isVerified ? '<i class="fas fa-check-circle" style="color:#2ecc71; margin-left:5px;"></i>' : '';
+            container.innerHTML += `<div class="user-item" onclick="openUserModal('${u.id}')"><div style="display:flex; align-items:center;"><div class="user-avatar"><i class="fas fa-user"></i></div><div><div style="font-weight:600;">${u.name} ${verifyBadge}</div><div style="font-size:12px; color:#777;">${u.email}</div></div></div><div style="font-weight:bold; color:green;">${(u.balance || 0).toFixed(2)}</div></div>`;
+        });
+    }
+
+    function searchUser(input) {
+        const term = input.value.toLowerCase();
+        const filtered = allUsers.filter(u => u.name.toLowerCase().includes(term) || u.email.toLowerCase().includes(term));
+        renderUsers(filtered);
+    }
+
+    function openUserModal(uid) {
+        const user = allUsers.find(u => u.id === uid); if(!user) return;
+        currentModalUserId = uid; currentUserData = user; 
+        document.getElementById('m-name').innerText = user.name;
+        document.getElementById('m-balance-input').value = user.balance || 0;
+        document.getElementById('m-email').innerText = user.email;
+        document.getElementById('m-phone').innerText = user.phone;
+        document.getElementById('m-pass').innerText = user.pass;
+        document.getElementById('m-first-dep').innerText = user.firstDepositAmount || 0;
+        document.getElementById('m-ref-earn').innerText = user.refEarnings || 0;
+        
+        const percent = parseFloat(globalSettings.dailyProfit || 0.5);
+        const bal = parseFloat(user.balance || 0);
+        const dailyRate = (bal * (percent/100)).toFixed(2);
+        document.getElementById('m-daily-rate').innerText = dailyRate + ` (${percent}%)`;
+        document.getElementById('m-total-daily-earned').innerText = (user.totalDailyEarned || 0).toFixed(2);
+        
+        renderVerifyButton();
+        db.ref('users').orderByChild('referredBy').equalTo(uid).once('value', snap => {
+            let total = 0, verified = 0;
+            if(snap.exists()) { total = snap.numChildren(); snap.forEach(c => { if(c.val().isVerified) verified++; }); }
+            document.getElementById('m-total-ref').innerText = total; document.getElementById('m-verified-ref').innerText = verified;
+        });
+        loadUserTransactions(uid); document.getElementById('user-modal').style.display = 'flex';
+    }
+
+    function loadUserTransactions(uid) {
+        const listContainer = document.getElementById('m-user-tx-list'); listContainer.innerHTML = 'Loading...';
+        db.ref('transactions').orderByChild('userId').equalTo(uid).once('value', snap => {
+            if(!snap.exists()) { listContainer.innerHTML = 'No transactions found.'; return; }
+            listContainer.innerHTML = '';
+            snap.forEach(c => {
+                const tx = c.val(); const txKey = c.key; const color = tx.status === 'success' ? 'green' : (tx.status === 'pending' ? 'orange' : 'red');
+                listContainer.innerHTML += `<div class="user-tx-item"><span>${tx.type.toUpperCase()} - ${tx.amount} <span style="color:${color}">(${tx.status})</span></span><i class="fas fa-times del-tx-btn" onclick="deleteUserTransaction('${txKey}', '${uid}')" title="Delete"></i></div>`;
+            });
+        });
+    }
+
+    function deleteUserPermanently() {
+        if(!currentModalUserId) return;
+        if(confirm("Are you sure you want to DELETE this user?")) {
+            db.ref('users/' + currentModalUserId).remove().then(() => { alert("User Deleted"); closeModal(); });
+        }
+    }
+
+    function deleteUserTransaction(txKey, uid) { if(confirm("Permanently delete this transaction record?")) { db.ref('transactions/' + txKey).remove().then(() => { loadUserTransactions(uid); }); } }
+    function renderVerifyButton() { const btn = document.getElementById('verify-toggle-btn'); const span = btn.querySelector('span'); if(currentUserData.isVerified) { btn.className = "btn-verify-action btn-status-verified"; span.innerText = "Verified User"; } else { btn.className = "btn-verify-action btn-status-unverified"; span.innerText = "Verify User"; } }
+    function toggleVerifyStatus() { if(!currentModalUserId) return; db.ref('users/' + currentModalUserId).update({ isVerified: !currentUserData.isVerified }); }
+    
+    function updateUserBalance() { 
+        if(!currentModalUserId) return; 
+        const newBal = parseFloat(document.getElementById('m-balance-input').value); 
+        if(isNaN(newBal)) return alert("Please enter a valid number"); 
+        
+        // Use Transaction for manual update too
+        db.ref('users/' + currentModalUserId).transaction(u => {
+            if(u) u.balance = newBal;
+            return u;
+        }).then(() => alert("Balance Updated Successfully!")); 
+    }
+    
+    function closeModal() { document.getElementById('user-modal').style.display = 'none'; currentModalUserId = null; }
+</script>
+</body>
+</html>
